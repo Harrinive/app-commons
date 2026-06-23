@@ -1,0 +1,29 @@
+:root[data-theme="dychen"],
+:root {
+  color-scheme: light;
+  --bg-main: #f7f3ee;
+  --bg-muted: #efe9e0;
+  --text-main: #2c2419;
+  --text-accent: #8a8075;
+  --border-main: #d4c8b8;
+  --color-bg: var(--bg-main);
+  --color-text: var(--text-main);
+  --color-primary: #2c2419;
+  --color-primary-hover: #4a3f32;
+  --card-bg: #ffffff;
+}
+
+html.dark:root[data-theme="dychen"],
+html.dark {
+  color-scheme: dark;
+  --bg-main: #1c1814;
+  --bg-muted: #262019;
+  --text-main: #ebe4d8;
+  --text-accent: #9a9085;
+  --border-main: #4a4238;
+  --color-bg: var(--bg-main);
+  --color-text: var(--text-main);
+  --color-primary: #ebe4d8;
+  --color-primary-hover: #cfc4b4;
+  --card-bg: #262019;
+}

@@ -1,0 +1,14 @@
+:root[data-theme="cycloud"] {
+  color-scheme: light;
+  --bg-main: #f0f7f4;
+  --bg-muted: #e3f0ea;
+  --text-main: #343a40;
+  --text-accent: #5c6670;
+  --border-main: #d0e0d0;
+  --color-bg: #f0f7f4;
+  --color-text: #343a40;
+  --color-primary: #2E8B57;
+  --color-primary-hover: #256d45;
+  --card-bg: #ffffff;
+  --color-secondary: #ba9a2f;
+}

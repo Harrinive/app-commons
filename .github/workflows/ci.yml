@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-packages:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [atomic-json, llm-router, flask-web-auth]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package and test dependencies
+        working-directory: packages/${{ matrix.package }}
+        run: |
+          pip install -e ".[dev]"
+          if [ "${{ matrix.package }}" = "llm-router" ]; then
+            pip install -e ".[all]"
+          fi
+
+      - name: Run pytest
+        working-directory: packages/${{ matrix.package }}
+        run: pytest tests -v --tb=short
+
+  design-tokens:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/design-tokens
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm ci
+      - run: npm test
