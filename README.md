@@ -2,6 +2,8 @@
 
 Shared libraries for personal web apps and scheduled jobs.
 
+**Agents:** read [AGENTS.md](AGENTS.md) first — package picker, API cheat sheet, consumers, and dev checklist.
+
 ## Packages
 
 | Package | Install | Purpose |
@@ -29,4 +31,4 @@ npm ci && npm test
 - [Scheduled Tasks](https://github.com/Harrinive/Scheduled-Tasks) — `llm-router`, `atomic-json`
 - [Cycloud](https://github.com/Harrinive/Cycloud) — `llm-router`, `flask-web-auth`, `design-tokens`
 
-See [docs/migrating.md](docs/migrating.md) for upgrade notes.
+See [docs/migrating.md](docs/migrating.md) for upgrade notes and [AGENTS.md](AGENTS.md) for agent-oriented usage.
