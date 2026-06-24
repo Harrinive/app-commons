@@ -1,3 +1,8 @@
+"""Multi-provider LLM gateway (Cursor, OpenAI, Anthropic).
+
+Node sibling: create-playlist-web ``apps/api/src/llm-router/`` — same model
+slugs and env vars; see that package's README and toolbox ``packages/llm-router/README.md``.
+"""
 from llm_router.chat_client import ChatCompletionClient, ProviderChatClient, create_chat_client
 from llm_router.messages import ChatMessage
 from llm_router.json_client import call_llm_json, make_json_payload_prompt, resolve_api_key

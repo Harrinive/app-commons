@@ -70,6 +70,8 @@ flask-web-auth @ git+https://github.com/Harrinive/toolbox.git@v0.1.0#subdirector
 
 ### llm-router
 
+**Node sibling:** TypeScript port in [create-playlist-web `apps/api/src/llm-router/`](https://github.com/Harrinive/create-playlist-web/tree/main/apps/api/src/llm-router) (`completeChat`, `parseModel`). Same model slugs and env vars — keep both in sync when changing provider behavior.
+
 **Two call styles:**
 
 | Style | Function | Use when |

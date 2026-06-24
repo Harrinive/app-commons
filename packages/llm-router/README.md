@@ -2,6 +2,19 @@
 
 Multi-provider LLM gateway for Cursor, OpenAI, and Anthropic (Claude).
 
+## Related package (Node)
+
+This is the **Python** implementation in [toolbox](https://github.com/Harrinive/toolbox). There is a **TypeScript sibling** with the same model-slug conventions and providers:
+
+| | Python (this package) | Node (sibling) |
+|--|----------------------|----------------|
+| **Repo** | `Harrinive/toolbox` | `Harrinive/create-playlist-web` |
+| **Path** | `packages/llm-router/` | `apps/api/src/llm-router/` |
+| **Import** | `from llm_router import …` | `import { completeChat, parseModel } from '../llm-router/index.js'` |
+| **Used by** | Cycloud, batch jobs | Vibelist API (`create-playlist-api`) |
+
+Keep **model strings**, env var names (`CURSOR_API_KEY`, `CURSOR_LLM_RUNTIME`, `CURSOR_CLOUD_REPO`), and provider behavior aligned when changing either package. Prefer fixing shared logic in both or extracting the Node copy into toolbox/npm when a second Node consumer appears.
+
 ## Model strings
 
 ```text
