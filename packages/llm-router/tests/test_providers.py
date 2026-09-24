@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from llm_router import call_llm_json, create_chat_client
+from llm_router.audio import TranscriptionRequest
 from llm_router.messages import ChatMessage
 from llm_router.model import ModelSpec
 from llm_router.providers.anthropic import AnthropicProvider
@@ -41,6 +42,40 @@ def test_openai_provider_complete_json() -> None:
                     text = provider.complete_json(["payload={}"], system_prompt="json only")
 
     assert text == '{"ok": true}'
+
+
+def test_openai_provider_transcribes_audio_with_audio_specific_options(tmp_path) -> None:
+    audio = tmp_path / "interview.mp3"
+    audio.write_bytes(b"audio")
+    provider = OpenAIProvider(ModelSpec("openai", "gpt-transcribe"))
+    mock_client = MagicMock()
+    mock_client.audio.transcriptions.create.return_value = MagicMock(text="  transcript  ")
+    request = TranscriptionRequest(
+        audio_path=audio,
+        language="zh",
+        prompt="量子计算",
+        response_format="text",
+        chunking_strategy="auto",
+        temperature=0.2,
+    )
+
+    with patch.dict("os.environ", {"OPENAI_API_KEY": "test-key"}):
+        with patch.object(provider, "_client", return_value=mock_client):
+            with patch("llm_router.providers.openai.call_with_timeout", side_effect=lambda fn, **_: fn()):
+                with patch("llm_router.providers.openai.retry_with_backoff", side_effect=lambda fn, **_: fn()):
+                    result = provider.transcribe_audio(request)
+
+    assert result.text == "transcript"
+    assert result.payload == {"text": "  transcript  "}
+    mock_client.audio.transcriptions.create.assert_called_once_with(
+        file=audio,
+        model="gpt-transcribe",
+        language="zh",
+        prompt="量子计算",
+        response_format="text",
+        chunking_strategy="auto",
+        temperature=0.2,
+    )
 
 
 def test_anthropic_provider_complete_json() -> None:

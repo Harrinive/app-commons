@@ -4,6 +4,7 @@ import os
 from collections.abc import Sequence
 from typing import Any
 
+from llm_router.audio import TranscriptionRequest, TranscriptionResult, transcription_result_from_response
 from llm_router.messages import ChatMessage
 from llm_router.model import ModelSpec
 from llm_router.providers.base import LLMProvider
@@ -65,6 +66,46 @@ class OpenAIProvider:
 
         return retry_with_backoff(
             lambda: call_with_timeout(_request, default_timeout_s=90.0, provider="OpenAI"),
+            retries=3,
+            base_delay_s=1.0,
+            max_delay_s=12.0,
+        )
+
+    def transcribe_audio(self, request: TranscriptionRequest) -> TranscriptionResult:
+        """Transcribe a local audio file through OpenAI's Audio API.
+
+        This is intentionally separate from chat completion: the Audio API accepts
+        a multipart file and has its own response formats and timing options.
+        The returned payload keeps every field from that response.
+        """
+        client = self._client()
+
+        def _request() -> TranscriptionResult:
+            params: dict[str, Any] = {
+                "file": request.audio_path,
+                "model": self.spec.model_id,
+            }
+            if request.language is not None:
+                params["language"] = request.language
+            if request.prompt is not None:
+                params["prompt"] = request.prompt
+            if request.response_format is not None:
+                params["response_format"] = request.response_format
+            if request.timestamp_granularities:
+                params["timestamp_granularities"] = list(request.timestamp_granularities)
+            if request.chunking_strategy is not None:
+                params["chunking_strategy"] = request.chunking_strategy
+            if request.temperature is not None:
+                params["temperature"] = request.temperature
+
+            response = client.audio.transcriptions.create(**params)
+            try:
+                return transcription_result_from_response(response)
+            except ValueError as exc:
+                raise RuntimeError("OpenAI returned no transcription text") from exc
+
+        return retry_with_backoff(
+            lambda: call_with_timeout(_request, default_timeout_s=300.0, provider="OpenAI Audio"),
             retries=3,
             base_delay_s=1.0,
             max_delay_s=12.0,
