@@ -1,6 +1,6 @@
 {
   "name": "@harrinive/dychen-theme",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared Teahouse theme, self-hosted fonts, sunlit-monstera background engine, and Astro components for dychen.net apps",
   "type": "module",
   "license": "MIT",

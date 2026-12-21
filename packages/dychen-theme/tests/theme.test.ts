@@ -164,6 +164,11 @@ describe('base.css Teahouse tokens and utilities', () => {
             '--color-primary-text: #f7f3ee;',
             '--surface-panel: color-mix(in srgb, var(--bg-main) 82%, transparent);',
             '--surface-panel-muted: color-mix(in srgb, var(--bg-muted) 78%, transparent);',
+            '--space-field-gap: 0.35rem;',
+            '--space-form-gap: 0.85rem;',
+            '--space-control-gap: 0.75rem;',
+            '--space-panel-pad: 1.35rem;',
+            '--space-panel-gap: 1.1rem;',
             '--status-new-bg: #dde8e3;',
             '--status-new-border: #a6c3ba;',
             '--status-new-text: #2c5a51;',
@@ -211,6 +216,8 @@ describe('base.css Teahouse tokens and utilities', () => {
             '.status-badge--revised',
             '.status-badge--muted',
             '.status-badge--danger',
+            '.dy-form-stack',
+            '.dy-field',
             '[data-theme-toggle]',
             '#theme-toggle'
         ]) {
