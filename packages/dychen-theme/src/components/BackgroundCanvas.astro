@@ -1,0 +1,75 @@
+---
+export type Props = {
+    persist?: boolean;
+};
+
+const { persist = false } = Astro.props;
+---
+
+{
+    persist ? (
+        <>
+            <div
+                id="site-bg-stack"
+                transition:persist="site-bg-stack"
+                class="site-bg-stack pointer-events-none -z-10"
+            >
+                <canvas
+                    id="site-bg-outgoing"
+                    class="absolute inset-0 z-0 h-full w-full"
+                    style="opacity: 0; visibility: hidden"
+                    aria-hidden="true"
+                ></canvas>
+                <canvas
+                    id="site-bg-canvas"
+                    class="absolute inset-0 z-[1] h-full w-full"
+                    style="opacity: 1"
+                    aria-hidden="true"
+                ></canvas>
+            </div>
+            <div
+                id="site-bg-bottom-fade"
+                transition:persist="site-bg-bottom-fade"
+                class="site-bg-bottom-fade pointer-events-none"
+                aria-hidden="true"
+            ></div>
+        </>
+    ) : (
+        <>
+            <div id="site-bg-stack" class="site-bg-stack pointer-events-none -z-10">
+                <canvas
+                    id="site-bg-outgoing"
+                    class="absolute inset-0 z-0 h-full w-full"
+                    style="opacity: 0; visibility: hidden"
+                    aria-hidden="true"
+                ></canvas>
+                <canvas
+                    id="site-bg-canvas"
+                    class="absolute inset-0 z-[1] h-full w-full"
+                    style="opacity: 1"
+                    aria-hidden="true"
+                ></canvas>
+            </div>
+            <div
+                id="site-bg-bottom-fade"
+                class="site-bg-bottom-fade pointer-events-none"
+                aria-hidden="true"
+            ></div>
+        </>
+    )
+}
+
+<script>
+    import { ensureMonsteraBackground } from '../background/sunlit-monstera';
+
+    function initBackground() {
+        const stack = document.getElementById('site-bg-stack');
+        const canvas = stack?.querySelector('#site-bg-canvas') as HTMLCanvasElement | null;
+        if (!canvas) return;
+        ensureMonsteraBackground(canvas);
+    }
+
+    initBackground();
+    document.addEventListener('astro:page-load', initBackground);
+    document.addEventListener('astro:after-swap', initBackground);
+</script>

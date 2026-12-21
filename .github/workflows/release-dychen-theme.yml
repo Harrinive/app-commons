@@ -1,0 +1,35 @@
+name: Release dychen-theme
+
+on:
+  push:
+    tags:
+      - "dychen-theme-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/dychen-theme
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm pack
+
+      - name: Publish GitHub release with tarball
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" *.tgz \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes

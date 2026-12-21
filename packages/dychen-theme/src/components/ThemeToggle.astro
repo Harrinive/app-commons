@@ -1,0 +1,38 @@
+---
+export type Props = {
+    id?: string;
+    class?: string;
+    locale?: 'en' | 'zh';
+};
+
+const { id, class: className = '-mr-2', locale = 'en' } = Astro.props;
+
+const initialAriaLabel =
+    locale === 'zh' ? '主题：跟随系统。切换到浅色模式' : 'Theme: system. Switch to light mode';
+const initialTitle = locale === 'zh' ? '主题：跟随系统（自动）' : 'Theme: System (auto)';
+---
+
+<button
+    id={id}
+    data-theme-toggle
+    data-theme-locale={locale}
+    class:list={['flex h-8 w-8 cursor-pointer items-center justify-center', className]}
+    aria-label={initialAriaLabel}
+    title={initialTitle}
+    type="button"
+>
+    <svg class="theme-toggle-svg h-4 w-4" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+        <path
+            class="theme-half theme-half-br"
+            d="M 12.773 3.227 A 6.75 6.75 0 0 1 3.227 12.773 Z"
+            fill="currentColor"
+        ></path>
+        <path
+            class="theme-half theme-half-tl"
+            d="M 3.227 12.773 A 6.75 6.75 0 0 1 12.773 3.227 Z"
+            fill="currentColor"
+        ></path>
+        <circle class="theme-full" cx="8" cy="8" r="7.5" fill="currentColor"></circle>
+    </svg>
+</button>

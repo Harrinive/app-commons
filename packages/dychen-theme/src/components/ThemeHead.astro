@@ -1,0 +1,87 @@
+---
+import interWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import alegreyaWoff2 from '@fontsource/alegreya/files/alegreya-latin-400-normal.woff2?url';
+import alegreyaItalicWoff2 from '@fontsource/alegreya/files/alegreya-latin-400-italic.woff2?url';
+import alegreyaBoldWoff2 from '@fontsource/alegreya/files/alegreya-latin-700-normal.woff2?url';
+import notoSerifScWoff2 from '@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-400-normal.woff2?url';
+
+export type Props = {
+    title?: string;
+    description?: string;
+    noindex?: boolean;
+    enableScrollReveal?: boolean;
+    enableScrollShell?: boolean;
+    legacyStorageKey?: string;
+    includeCharsetAndViewport?: boolean;
+};
+
+const {
+    title,
+    description,
+    noindex = false,
+    enableScrollReveal = false,
+    enableScrollShell = true,
+    legacyStorageKey,
+    includeCharsetAndViewport = true
+} = Astro.props;
+---
+
+{includeCharsetAndViewport && <meta charset="utf-8" />}
+{includeCharsetAndViewport && <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />}
+{title && <title>{title}</title>}
+{description && <meta name="description" content={description} />}
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<link rel="preload" as="font" type="font/woff2" href={interWoff2} crossorigin="anonymous" />
+<link rel="preload" as="font" type="font/woff2" href={alegreyaWoff2} crossorigin="anonymous" />
+<link rel="preload" as="font" type="font/woff2" href={alegreyaItalicWoff2} crossorigin="anonymous" />
+<link rel="preload" as="font" type="font/woff2" href={alegreyaBoldWoff2} crossorigin="anonymous" />
+<link rel="preload" as="font" type="font/woff2" href={notoSerifScWoff2} crossorigin="anonymous" />
+
+<link rel="icon" type="image/png" sizes="32x32" href="/site-icon.png" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="apple-touch-icon-precomposed" href="/apple-touch-icon.png" />
+
+<script is:inline define:vars={{ enableScrollReveal, enableScrollShell, legacyStorageKey }}>
+    (function () {
+        const root = document.documentElement;
+        if (enableScrollReveal) root.classList.add('js-scroll-reveal');
+        if (!enableScrollShell) root.dataset.scrollShell = 'false';
+        try {
+            let stored = localStorage.getItem('theme');
+            if (legacyStorageKey && legacyStorageKey !== 'theme') {
+                const legacy = localStorage.getItem(legacyStorageKey);
+                if (legacy !== null) {
+                    if (!stored && (legacy === 'light' || legacy === 'dark')) {
+                        localStorage.setItem('theme', legacy);
+                        stored = legacy;
+                    }
+                    localStorage.removeItem(legacyStorageKey);
+                }
+            }
+            const mode = stored === 'light' || stored === 'dark' ? stored : 'system';
+            root.dataset.themeMode = mode;
+            const theme =
+                mode === 'system'
+                    ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                        ? 'dark'
+                        : 'light'
+                    : mode;
+            if (theme === 'dark') root.classList.add('dark');
+        } catch {}
+    })();
+</script>
+
+<script>
+    import { initScrollShell } from '../runtime/scroll-shell';
+    import { initThemeToggle } from '../runtime/theme-toggle';
+
+    initThemeToggle();
+    if (
+        document.documentElement.classList.contains('bg-scroll-shell') &&
+        document.documentElement.dataset.scrollShell !== 'false'
+    ) {
+        initScrollShell();
+    }
+</script>

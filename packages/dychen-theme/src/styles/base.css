@@ -1,0 +1,392 @@
+@import '@fontsource-variable/inter' layer(base);
+@import '@fontsource/alegreya/400.css' layer(base);
+@import '@fontsource/alegreya/400-italic.css' layer(base);
+@import '@fontsource/alegreya/700.css' layer(base);
+@import '@fontsource/noto-serif-sc/chinese-simplified-400.css' layer(base);
+
+@import 'tailwindcss';
+@source "../components";
+
+@property --bg-main {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #f7f3ee;
+}
+
+@property --bg-muted {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #efe9e0;
+}
+
+@property --text-main {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #2c2419;
+}
+
+@property --text-accent {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #8a8075;
+}
+
+@property --border-main {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #d4c8b8;
+}
+
+@property --link-underline-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgb(44 36 25 / 0.3);
+}
+
+@property --link-underline-color-hover {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgb(44 36 25 / 0.5);
+}
+
+html {
+    transition:
+        --bg-main 0.4s ease,
+        --bg-muted 0.4s ease,
+        --text-main 0.4s ease,
+        --text-accent 0.4s ease,
+        --border-main 0.4s ease,
+        --link-underline-color 0.4s ease,
+        --link-underline-color-hover 0.4s ease;
+}
+
+html.sunlit-theme-transition {
+    transition:
+        --bg-main calc(var(--sunlit-theme-duration, 2.2s) * 0.78) cubic-bezier(0.45, 0, 0.35, 1),
+        --bg-muted var(--sunlit-theme-duration, 2.2s) cubic-bezier(0.72, 0, 0.28, 1),
+        --text-main var(--sunlit-theme-duration, 2.2s) cubic-bezier(0.76, 0, 0.24, 1),
+        --text-accent var(--sunlit-theme-duration, 2.2s) cubic-bezier(0.74, 0, 0.26, 1),
+        --border-main var(--sunlit-theme-duration, 2.2s) cubic-bezier(0.72, 0, 0.28, 1),
+        --link-underline-color var(--sunlit-theme-duration, 2.2s) cubic-bezier(0.74, 0, 0.26, 1),
+        --link-underline-color-hover var(--sunlit-theme-duration, 2.2s) cubic-bezier(0.74, 0, 0.26, 1);
+}
+
+html.sunlit-theme-js {
+    transition: none;
+}
+
+/* Pause short hover transitions on non-hovered links while theme colors animate so links
+ * do not spawn cascading 0.15s secondary transitions on every frame. */
+html.sunlit-theme-active .site-link:not(:hover) {
+    transition-property: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html,
+    html.sunlit-theme-transition {
+        transition: none;
+    }
+}
+
+/* Full-viewport fixed background canvas stack.
+ * On touch mobile (e.g. iPhone Safari with dynamic floating toolbars),
+ * extend beyond `100lvh` so the background paints behind both the top status bar and
+ * the floating bottom address bar regardless of expanded/collapsed bar height, without
+ * resizing or wiping the canvas during scrolling. */
+.site-bg-stack {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    contain: strict;
+}
+
+.site-bg-bottom-fade {
+    display: none;
+}
+
+@media screen and (hover: none) and (pointer: coarse) {
+    .site-bg-stack {
+        --site-bg-top-bleed: max(80px, env(safe-area-inset-top, 0px));
+        --site-bg-bottom-bleed: max(100px, env(safe-area-inset-bottom, 0px));
+        top: calc(-1 * var(--site-bg-top-bleed));
+        height: calc(100vh + var(--site-bg-top-bleed) + var(--site-bg-bottom-bleed));
+        height: calc(100lvh + var(--site-bg-top-bleed) + var(--site-bg-bottom-bleed));
+    }
+
+    /* Fixed bottom vignette over `#site-bg-stack` (`-z-10`) and strictly behind page
+     * content (`z-index: -9`). Anchoring to `bottom: 0` tracks iOS Safari's dynamic address-bar
+     * clip edge without moving during scroll or rubber-band drag. */
+    .site-bg-bottom-fade {
+        display: block;
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: -9;
+        height: clamp(5.5rem, 12svh, 7.5rem);
+        background: linear-gradient(
+            to bottom,
+            transparent 0%,
+            color-mix(in srgb, var(--bg-main) 10%, transparent) 20%,
+            color-mix(in srgb, var(--bg-main) 38%, transparent) 44%,
+            color-mix(in srgb, var(--bg-main) 74%, transparent) 68%,
+            color-mix(in srgb, var(--bg-main) 94%, transparent) 86%,
+            var(--bg-main) 96%,
+            var(--bg-main) 100%
+        );
+    }
+}
+
+.page-frame {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: calc(var(--x) + env(safe-area-inset-left, 0px));
+    padding-right: calc(var(--x) + env(safe-area-inset-right, 0px));
+}
+
+/* Hybrid desktop scroll shell:
+ * On fine-pointer desktop browsers, scroll content inside `#page-scroll` while locking
+ * `html`/`body`. That preserves native rubber-band overscroll bounce on the content while
+ * keeping `#site-bg-stack` strictly motionless in Safari (matching Chrome). Touch mobile
+ * keeps native window scrolling so iPhone Safari's bottom address bar still auto-collapses. */
+@media screen and (hover: hover) and (pointer: fine) {
+    html.bg-scroll-shell,
+    html.bg-scroll-shell > body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    html.bg-scroll-shell #page-scroll {
+        height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+    }
+
+    html.bg-scroll-shell #page-scroll:focus {
+        outline: none;
+    }
+
+    html.bg-scroll-shell #page-scroll > .page-frame {
+        min-height: 100%;
+    }
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    color-scheme: light;
+    --text-main: #2c2419;
+    --text-accent: #8a8075;
+    --bg-main: #f7f3ee;
+    --bg-muted: #efe9e0;
+    --border-main: #d4c8b8;
+    --color-primary: #2c2419;
+    --color-primary-hover: #473b2c;
+    --color-primary-text: #f7f3ee;
+    --surface-panel: color-mix(in srgb, var(--bg-main) 82%, transparent);
+    --surface-panel-muted: color-mix(in srgb, var(--bg-muted) 78%, transparent);
+    --paragraph-gap: 0.75em;
+    --font-serif-cjk: 'Noto Serif SC', 'Alegreya', 'Songti SC', 'STSong', serif;
+    --particle-solid: 44, 36, 25;
+    --particle-steam-inner: 88, 72, 54;
+    --particle-steam-mid: 118, 98, 76;
+    --particle-steam-outer: 200, 185, 165;
+    --x: 1rem;
+    --link-underline-thickness: 0.5px;
+    --link-underline-offset: 3px;
+    --link-underline-color: rgb(44 36 25 / 0.3);
+    --link-underline-color-hover: rgb(44 36 25 / 0.5);
+    --status-new-bg: #dde8e3;
+    --status-new-border: #a6c3ba;
+    --status-new-text: #2c5a51;
+    --status-revised-bg: #f2e6d0;
+    --status-revised-border: #d7bd8d;
+    --status-revised-text: #7a5620;
+    --status-danger-bg: #f6e2de;
+    --status-danger-border: #d5a399;
+    --status-danger-text: #8f3829;
+}
+
+@media (min-width: 768px) {
+    :root {
+        --x: 2rem;
+    }
+}
+
+html.dark {
+    color-scheme: dark;
+    --text-main: #ebe4d8;
+    --text-accent: #9a9085;
+    --bg-main: #1c1814;
+    --bg-muted: #262019;
+    --border-main: #4a4238;
+    --color-primary: #ebe4d8;
+    --color-primary-hover: #d8cfc0;
+    --color-primary-text: #1c1814;
+    --particle-solid: 235, 228, 216;
+    --particle-steam-inner: 210, 198, 182;
+    --particle-steam-mid: 175, 162, 148;
+    --particle-steam-outer: 130, 118, 108;
+    --link-underline-color: rgb(235 228 216 / 0.35);
+    --link-underline-color-hover: rgb(235 228 216 / 0.55);
+    --status-new-bg: #21302c;
+    --status-new-border: #3d5a51;
+    --status-new-text: #93bdb1;
+    --status-revised-bg: #322819;
+    --status-revised-border: #5b4a2d;
+    --status-revised-text: #cdaa6f;
+    --status-danger-bg: #35211e;
+    --status-danger-border: #6a3c34;
+    --status-danger-text: #e19a8d;
+}
+
+@layer base {
+    p + p {
+        margin-top: var(--paragraph-gap);
+    }
+}
+
+@theme inline {
+    --font-sans: 'Inter Variable', sans-serif;
+    --font-serif: 'Alegreya', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+    --text-color-main: var(--text-main);
+    --background-color-main: var(--bg-main);
+    --background-color-muted: var(--bg-muted);
+    --border-color-main: var(--border-main);
+    --color-status-new-text: var(--status-new-text);
+    --color-status-revised-text: var(--status-revised-text);
+}
+
+@layer utilities {
+    .page-title {
+        @apply text-2xl leading-tight font-extralight sm:text-3xl;
+        font-family: var(--font-serif);
+    }
+
+    .heading-2 {
+        @apply text-lg leading-snug font-extralight sm:text-xl;
+        font-family: var(--font-serif);
+    }
+
+    .heading-3 {
+        @apply text-base leading-snug font-extralight sm:text-lg;
+        font-family: var(--font-serif);
+    }
+
+    .section-heading {
+        @apply text-base leading-snug font-extralight italic sm:text-lg;
+        font-family: var(--font-serif);
+    }
+
+    .text-body-secondary {
+        @apply text-sm leading-relaxed;
+    }
+
+    .text-meta {
+        @apply text-sm leading-normal;
+    }
+
+    .site-link {
+        @apply font-normal;
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-style: dashed;
+        text-decoration-thickness: var(--link-underline-thickness);
+        text-underline-offset: var(--link-underline-offset);
+        text-decoration-color: var(--link-underline-color);
+        transition: text-decoration-color 0.15s ease;
+    }
+
+    .site-link:hover {
+        text-decoration-color: var(--link-underline-color-hover);
+    }
+
+    .site-link-hover {
+        text-decoration: none;
+        transition: text-decoration-color 0.15s ease;
+    }
+
+    .site-link-hover:hover,
+    .group:hover .site-link-hover {
+        text-decoration: underline;
+        text-decoration-style: dashed;
+        text-decoration-thickness: var(--link-underline-thickness);
+        text-underline-offset: var(--link-underline-offset);
+        text-decoration-color: var(--link-underline-color);
+    }
+
+    .site-link-hover:hover,
+    .group:hover .site-link-hover:hover {
+        text-decoration-color: var(--link-underline-color-hover);
+    }
+
+    .site-link-active {
+        text-decoration: underline;
+        text-decoration-style: dashed;
+        text-decoration-thickness: var(--link-underline-thickness);
+        text-underline-offset: var(--link-underline-offset);
+        text-decoration-color: var(--link-underline-color-hover);
+    }
+
+    .status-badge {
+        @apply inline-flex items-center rounded-full border px-2 text-xs leading-relaxed font-normal;
+        font-family: var(--font-serif);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .status-badge--new {
+        background-color: var(--status-new-bg);
+        border-color: var(--status-new-border);
+        color: var(--status-new-text);
+    }
+
+    .status-badge--revised {
+        background-color: var(--status-revised-bg);
+        border-color: var(--status-revised-border);
+        color: var(--status-revised-text);
+    }
+
+    .status-badge--muted {
+        background-color: transparent;
+        border-color: var(--border-main);
+        color: var(--text-accent);
+    }
+
+    .status-badge--danger {
+        background-color: var(--status-danger-bg);
+        border-color: var(--status-danger-border);
+        color: var(--status-danger-text);
+    }
+
+    :is([data-theme-toggle], #theme-toggle) .theme-half,
+    :is([data-theme-toggle], #theme-toggle) .theme-full {
+        opacity: 0;
+        transition: opacity 0.18s ease;
+    }
+
+    html:not([data-theme-mode]):not(.dark) :is([data-theme-toggle], #theme-toggle) .theme-half-br,
+    html[data-theme-mode='system']:not(.dark) :is([data-theme-toggle], #theme-toggle) .theme-half-br {
+        opacity: 1;
+    }
+
+    html:not([data-theme-mode]).dark :is([data-theme-toggle], #theme-toggle) .theme-half-tl,
+    html[data-theme-mode='system'].dark :is([data-theme-toggle], #theme-toggle) .theme-half-tl {
+        opacity: 1;
+    }
+
+    html[data-theme-mode='dark'] :is([data-theme-toggle], #theme-toggle) .theme-full {
+        opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is([data-theme-toggle], #theme-toggle) .theme-half,
+        :is([data-theme-toggle], #theme-toggle) .theme-full {
+            transition: none;
+        }
+    }
+}

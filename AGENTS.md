@@ -19,6 +19,7 @@ Do not duplicate atomic JSON writes, Flask auth, or shared CSS tokens in consume
 |------|---------|--------|---------|
 | Write JSON state files safely (tmp then rename) | `atomic-json` | `atomic_json` | `atomic-json` |
 | Flask login (session and Basic Auth) plus base Jinja layout | `flask-web-auth` | `flask_web_auth` | `flask-web-auth` |
+| Shared Teahouse theme, self-hosted fonts, `sunlit-monstera` background engine, and Astro components | `dychen-theme` | `@harrinive/dychen-theme` | Release `.tgz` or local path |
 | Shared CSS theme variables (`dychen`, `cycloud`) | `design-tokens` | CSS or npm | npm or file path |
 | Call LLMs (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Cursor) | `llm-router` (separate repo) | `llm_router` / `@harrinive/llm-router` | [Harrinive/llm-router](https://github.com/Harrinive/llm-router) |
 
@@ -62,6 +63,20 @@ def index():
 
 Environment variables are `SECRET_KEY`, `BASIC_AUTH_USERS`, `ADMIN_USERS`, and `PROTECT_READS`. See [packages/flask-web-auth/README.md](packages/flask-web-auth/README.md).
 
+### dychen-theme
+
+Astro and Tailwind v4 package exporting Teahouse styles, self-hosted fonts, `sunlit-monstera` background animation, 3-state theme toggle, scroll shell, and favicon integration.
+
+```js
+import { dychenTheme } from '@harrinive/dychen-theme/integration';
+```
+
+```css
+@import '@harrinive/dychen-theme/styles/base.css';
+```
+
+See [packages/dychen-theme/README.md](packages/dychen-theme/README.md).
+
 ### design-tokens
 
 CSS only with no Python import.
@@ -77,9 +92,9 @@ Themes are `dychen` (warm literary) and `cycloud` (mint utility). See [packages/
 | Repo | Packages used | Notes |
 |------|---------------|-------|
 | Scheduled Tasks | `atomic-json` | Batch jobs; also uses `Harrinive/llm-router` |
-| Cycloud | `flask-web-auth`, `design-tokens` | Fly.io Flask app; also uses `Harrinive/llm-router` |
-| mini-surveys-web | `design-tokens` (`themes/dychen.css`) | Cloudflare Worker at `surveys.dychen.net`; also uses `Harrinive/llm-router` |
-| dychen.net | `design-tokens` (palette match) | Astro static site |
+| Cycloud | `flask-web-auth`, `dychen-theme` / `design-tokens` | Fly.io Flask app; also uses `Harrinive/llm-router` |
+| mini-surveys-web | `dychen-theme` | Cloudflare Worker at `surveys.dychen.net`; also uses `Harrinive/llm-router` |
+| dychen.net | `dychen-theme` | Astro static site |
 
 ## Repo layout
 
@@ -88,11 +103,14 @@ app-commons/
 ├── AGENTS.md
 ├── README.md
 ├── docs/migrating.md
-├── .github/workflows/ci.yml
+├── .github/workflows/
+│   ├── ci.yml
+│   └── release-dychen-theme.yml
 └── packages/
     ├── atomic-json/          Python: src/atomic_json/, tests/
     ├── flask-web-auth/       Python: src/flask_web_auth/, tests/
-    └── design-tokens/        npm: themes/, tests/
+    ├── design-tokens/        npm: themes/, tests/
+    └── dychen-theme/         npm: src/, assets/, scripts/, tests/
 ```
 
 ## Development commands
@@ -101,6 +119,7 @@ app-commons/
 cd packages/atomic-json && pip install -e ".[dev]" && pytest tests -v
 cd packages/flask-web-auth && pip install -e ".[dev]" && pytest tests -v
 cd packages/design-tokens && npm ci && npm test
+cd packages/dychen-theme && npm ci && npm run typecheck && npm test
 ```
 
 ## Legacy and migration names
