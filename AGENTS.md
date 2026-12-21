@@ -20,6 +20,7 @@ Do not duplicate atomic JSON writes, Flask auth, or shared CSS tokens in consume
 | Write JSON state files safely (tmp then rename) | `atomic-json` | `atomic_json` | `atomic-json` |
 | Flask login (session and Basic Auth) plus base Jinja layout | `flask-web-auth` | `flask_web_auth` | `flask-web-auth` |
 | Shared Teahouse theme, self-hosted fonts, `sunlit-monstera` background engine, and Astro components | `dychen-theme` | `@harrinive/dychen-theme` | Release `.tgz` or local path |
+| Shared Cloudflare Workers SSO (`auth.dychen.net`) cookie, redirect, and rate-limit helpers | `dychen-auth` | `@harrinive/dychen-auth` | Release `.tgz` or local path |
 | Shared CSS theme variables (`dychen`, `cycloud`) | `design-tokens` | CSS or npm | npm or file path |
 | Call LLMs (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Cursor) | `llm-router` (separate repo) | `llm_router` / `@harrinive/llm-router` | [Harrinive/llm-router](https://github.com/Harrinive/llm-router) |
 
@@ -92,9 +93,11 @@ Themes are `dychen` (warm literary) and `cycloud` (mint utility). See [packages/
 | Repo | Packages used | Notes |
 |------|---------------|-------|
 | Scheduled Tasks | `atomic-json` | Batch jobs; also uses `Harrinive/llm-router` |
-| Cycloud | `flask-web-auth`, `dychen-theme` / `design-tokens` | Fly.io Flask app; also uses `Harrinive/llm-router` |
-| mini-surveys-web | `dychen-theme` | Cloudflare Worker at `surveys.dychen.net`; also uses `Harrinive/llm-router` |
-| dychen.net | `dychen-theme` | Astro static site |
+| dychen-auth | `dychen-theme`, `dychen-auth` | Cloudflare Worker SSO at `auth.dychen.net` |
+| Cycloud | `dychen-theme`, `dychen-auth` | Cloudflare Worker at `cycloud.dychen.net`; also uses `Harrinive/llm-router` |
+| mini-surveys-web | `dychen-theme`, `dychen-auth` | Cloudflare Worker at `surveys.dychen.net`; also uses `Harrinive/llm-router` |
+| create-playlist-web | `dychen-theme`, `dychen-auth` | Cloudflare Worker at `vibelist.dychen.net`; also uses `Harrinive/llm-router` |
+| dychen.net | `dychen-theme` | Astro static site on Cloudflare Pages |
 
 ## Repo layout
 
