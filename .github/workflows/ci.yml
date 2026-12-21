@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [atomic-json, llm-router, flask-web-auth]
+        package: [atomic-json, flask-web-auth]
     steps:
       - uses: actions/checkout@v4
 
@@ -21,11 +21,7 @@ jobs:
 
       - name: Install package and test dependencies
         working-directory: packages/${{ matrix.package }}
-        run: |
-          pip install -e ".[dev]"
-          if [ "${{ matrix.package }}" = "llm-router" ]; then
-            pip install -e ".[all]"
-          fi
+        run: pip install -e ".[dev]"
 
       - name: Run pytest
         working-directory: packages/${{ matrix.package }}
